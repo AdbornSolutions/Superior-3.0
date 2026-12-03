@@ -67,13 +67,20 @@
   padding-block: 1rem;
 }
 
-.product-turntables__panel img {
-  display: block;
+.product-turntables__media {
+  position: relative;
   width: min(100%, max(14rem, calc((100svh - var(--mesh-top) - 10rem) * 960 / 680)));
-  height: auto;
   aspect-ratio: 960 / 680;
+  overflow: hidden;
   border-radius: 0.85rem;
   background: #e2e3e1;
+}
+
+.product-turntables__media :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .product-turntables__name {

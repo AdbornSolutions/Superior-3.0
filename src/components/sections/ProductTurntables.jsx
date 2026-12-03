@@ -1,19 +1,23 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useMotionValueEvent, useReducedMotion, useScroll } from 'framer-motion';
 import './MeshTurntable.css';
 
 const frameCount = 48;
+const framesPerSecond = 24;
 const stickyTop = 80;
 const productNames = ['V-Bend Welded Wire Mesh', 'Welded Wire Mesh', 'Anti-Climb Fence'];
-const frameUrl = (product, frame) =>
-  `${import.meta.env.BASE_URL}product-360/${product}/${frame}.webp`;
 
 function ProductTurntable({ product }) {
   const id = useId();
   const viewer = useRef(null);
+  const video = useRef(null);
+  const requestedFrame = useRef(0);
   const [angle, setAngle] = useState(0);
+  const [videoReady, setVideoReady] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
   const reduceMotion = useReducedMotion();
   const name = productNames[product - 1];
+  const assetPath = `${import.meta.env.BASE_URL}product-360/${product}`;
   const frame = Math.round(angle * (frameCount - 1) / 360);
   const { scrollYProgress } = useScroll({
     target: viewer,
@@ -24,43 +28,86 @@ function ProductTurntable({ product }) {
     if (!reduceMotion) setAngle(Math.round(progress * 360));
   });
 
-  useEffect(() => {
-    let active = true;
-    const frames = Array.from({ length: frameCount - 1 }, (_, index) => index + 1);
-    const order = frames.filter((index) => index % 4 === 0)
-      .concat(frames.filter((index) => index % 4 !== 0));
-    let next = 0;
+  const seekToFrame = useCallback(() => {
+    const player = video.current;
+    if (!player || player.readyState < 1 || player.seeking) return;
 
-    function preload() {
-      if (!active || next >= order.length) return;
-      const image = new Image();
-      image.fetchPriority = 'low';
-      image.onload = image.onerror = preload;
-      image.src = frameUrl(product, order[next++]);
+    // Seek within the frame's interval and keep the latest request while a seek is pending.
+    const time = (requestedFrame.current + 0.5) / framesPerSecond;
+    if (Math.abs(player.currentTime - time) >= 0.5 / framesPerSecond) {
+      player.currentTime = time;
+    }
+  }, []);
+
+  useEffect(() => {
+    requestedFrame.current = frame;
+    seekToFrame();
+  }, [frame, seekToFrame]);
+
+  useEffect(() => {
+    const player = video.current;
+    const controller = new AbortController();
+    let objectUrl;
+
+    async function loadRotation() {
+      try {
+        const response = await fetch(`${assetPath}/rotation.mp4`, { signal: controller.signal });
+        if (!response.ok) throw new Error(`Rotation video failed to load: ${response.status}`);
+        const clip = await response.blob();
+        if (controller.signal.aborted) return;
+
+        // Load once so seeking never has to fetch another frame or byte range.
+        objectUrl = URL.createObjectURL(clip);
+        player.src = objectUrl;
+      } catch {
+        if (!controller.signal.aborted) setVideoFailed(true);
+      }
     }
 
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       observer.disconnect();
-      for (let i = 0; i < 3; i++) preload();
-    }, { rootMargin: '70% 0px' });
+      loadRotation();
+    }, { rootMargin: '90% 0px' });
     observer.observe(viewer.current);
     return () => {
-      active = false;
       observer.disconnect();
+      controller.abort();
+      if (objectUrl) {
+        player.removeAttribute('src');
+        player.load();
+        URL.revokeObjectURL(objectUrl);
+      }
     };
-  }, [product]);
+  }, [assetPath]);
 
   return (
     <div ref={viewer} className="product-turntables__viewer">
       <div className="product-turntables__panel">
-        <img
-          src={frameUrl(product, frame)}
-          alt={name}
-          width="960"
-          height="680"
-          loading="lazy"
-        />
+        <div className="product-turntables__media">
+          <img
+            src={`${assetPath}/${videoFailed ? frame : 0}.webp`}
+            alt={name}
+            width="960"
+            height="680"
+            loading="lazy"
+          />
+          <video
+            ref={video}
+            preload="auto"
+            muted
+            playsInline
+            aria-hidden="true"
+            hidden={!videoReady || videoFailed}
+            onLoadedMetadata={seekToFrame}
+            onLoadedData={() => {
+              setVideoReady(true);
+              seekToFrame();
+            }}
+            onSeeked={seekToFrame}
+            onError={() => setVideoFailed(true)}
+          />
+        </div>
         <h3 id={`${id}-name`} className="product-turntables__name">{name}</h3>
         <div className="mesh-turntable__controls">
           <label id={`${id}-label`} htmlFor={id}>
