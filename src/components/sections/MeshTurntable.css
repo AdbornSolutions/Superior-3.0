@@ -1,32 +1,32 @@
 .mesh-turntable {
   --mesh-accent: #f47b20;
-  --mesh-sticky-height: max(100svh, 43rem);
-  position: relative;
-  min-height: calc(var(--mesh-sticky-height) + 85svh);
-  background: #101112;
-  color: #f5f2ed;
-}
-
-.mesh-turntable__sticky {
-  position: sticky;
-  top: 0;
-  display: grid;
-  min-height: var(--mesh-sticky-height);
-  align-items: center;
-  padding: 5.5rem clamp(1.25rem, 5vw, 5rem) 3rem;
+  --mesh-panel-height: max(18rem, calc(100svh - var(--mesh-top)));
+  --mesh-rotation-space: clamp(9rem, 40svh, 24rem);
+  padding: 0 clamp(1.25rem, 5vw, 5rem) 3rem;
   background:
     linear-gradient(#ffffff08 1px, transparent 1px) center / 56px 56px,
     linear-gradient(90deg, #ffffff08 1px, transparent 1px) center / 56px 56px,
-    radial-gradient(ellipse at 72% 40%, #323839, #111213 66%);
+    radial-gradient(ellipse at 76% 42%, #303637, #111213 76%);
+  color: #f5f2ed;
 }
 
 .mesh-turntable__layout {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   gap: clamp(2rem, 5vw, 6rem);
-  align-items: center;
-  width: min(100%, 80rem);
+  width: min(100%, 86rem);
   margin-inline: auto;
+}
+
+.mesh-turntable__copy {
+  position: sticky;
+  top: var(--mesh-top);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-self: start;
+  min-height: var(--mesh-panel-height);
+  padding-block: 1rem;
 }
 
 .mesh-turntable__eyebrow {
@@ -38,59 +38,50 @@
 }
 
 .mesh-turntable h2 {
-  font-size: clamp(2.75rem, 6.4vw, 6.5rem);
+  font-size: clamp(2.75rem, 6.1vw, 6.25rem);
   font-weight: 600;
   line-height: 0.92;
   letter-spacing: -0.065em;
 }
 
 .mesh-turntable__description {
-  max-width: 32ch;
+  max-width: 34ch;
   margin-top: 1.4rem;
   color: #c2c6c4;
   font-size: 1rem;
   line-height: 1.6;
 }
 
-.mesh-turntable__stage {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  place-items: center;
-  min-width: 0;
-  padding-block: 0.4rem 1.5rem;
+.product-turntables__viewer {
+  min-height: calc(var(--mesh-panel-height) + var(--mesh-rotation-space));
 }
 
-.mesh-turntable__orbit {
-  position: absolute;
-  inset: auto 2% 0.9rem;
-  height: 24%;
-  border: 1px solid #ffab644a;
-  border-radius: 50%;
-  background: radial-gradient(ellipse, #080909e0 0%, #ff8d2b14 57%, transparent 72%);
-  box-shadow: 0 0 2.5rem #f47b201a, inset 0 0 1.5rem #f47b2014;
+.product-turntables__panel {
+  position: sticky;
+  top: var(--mesh-top);
+  display: flex;
+  min-height: var(--mesh-panel-height);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-block: 1rem;
 }
 
-.mesh-turntable__orbit::after {
-  position: absolute;
-  inset: 13% 8%;
-  border: 1px dashed #f6a36f4d;
-  border-radius: inherit;
-  content: '';
+.product-turntables__panel img {
+  display: block;
+  width: min(100%, max(14rem, calc((100svh - var(--mesh-top) - 10rem) * 960 / 680)));
+  height: auto;
+  aspect-ratio: 960 / 680;
+  border-radius: 0.85rem;
+  background: #e2e3e1;
 }
 
-.mesh-turntable__product {
-  position: relative;
-  height: clamp(17rem, 57svh, 34.5rem);
-  aspect-ratio: 336 / 552;
-  filter: drop-shadow(0 1rem 1.2rem #0008);
-}
-
-.mesh-turntable__product :is(img, canvas) {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+.product-turntables__name {
+  margin-top: 0.9rem;
+  text-align: center;
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  font-weight: 600;
+  line-height: 1.25;
 }
 
 .mesh-turntable__controls {
@@ -126,84 +117,35 @@
 
 @media (max-width: 720px) {
   .mesh-turntable {
-    --mesh-sticky-height: max(100svh, 36rem);
-  }
-
-  .mesh-turntable__sticky {
-    padding-block: 5rem 2rem;
+    --mesh-rotation-space: clamp(8rem, 30svh, 16rem);
   }
 
   .mesh-turntable__layout {
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.15rem;
+    gap: 1rem;
+  }
+
+  .mesh-turntable__copy {
+    position: static;
+    min-height: 0;
+    padding: 3rem 0 0;
+  }
+
+  .mesh-turntable h2 {
+    font-size: clamp(2rem, 9vw, 4.25rem);
   }
 
   .mesh-turntable__description {
-    margin-top: 0.75rem;
-  }
-
-  .mesh-turntable__product {
-    height: clamp(12rem, 34svh, 23rem);
-  }
-}
-
-@media (max-height: 687px) and (min-width: 721px), (max-height: 575px) and (max-width: 720px) {
-  .mesh-turntable__sticky {
-    top: calc(100svh - var(--mesh-sticky-height));
+    margin-top: 0.8rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .mesh-turntable {
-    min-height: 0;
+    --mesh-rotation-space: 0px;
   }
 
-  .mesh-turntable__sticky {
+  .product-turntables__panel {
     position: static;
-  }
-}
-
-.product-turntables {
-  --mesh-accent: #f47b20;
-  padding: clamp(1rem, 4vw, 4rem);
-  background: #101112;
-  color: #f5f2ed;
-}
-
-.product-turntables__row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(0.35rem, 2vw, 2rem);
-  max-width: 80rem;
-  margin-inline: auto;
-}
-
-.product-turntables__viewer {
-  display: grid;
-  grid-template-rows: subgrid;
-  grid-row: span 3;
-  row-gap: 0;
-}
-
-.product-turntables__viewer img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1;
-  object-fit: contain;
-}
-
-.product-turntables__name {
-  text-align: center;
-  font-size: clamp(0.75rem, 2vw, 1.25rem);
-  font-weight: 600;
-  line-height: 1.25;
-}
-
-@media (max-width: 540px) {
-  .product-turntables__viewer .mesh-turntable__controls {
-    gap: 0.25rem;
-    padding: 0.45rem;
-    font-size: 0.65rem;
   }
 }
